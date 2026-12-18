@@ -12,6 +12,7 @@ import { containsAgentSpinnerGlyph } from './agent-title-glyphs'
 import { isCursorAgentTitle, isGeminiTerminalTitle } from './agent-title-core'
 import { isDshTerminalTitle } from './providers/dsh-terminal-title'
 import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
+import { isCodelyTerminalTitle } from './providers/codely-terminal-title'
 
 export { isGeminiTerminalTitle } from './agent-title-core'
 import { isOpenCodeNativeTitle } from './providers/opencode-terminal-title'
@@ -134,6 +135,9 @@ function computeAgentLabel(title: string): string | null {
   if (isDeepSeekBuildTerminalTitle(title)) {
     return 'DeepSeek Build'
   }
+  if (isCodelyTerminalTitle(title)) {
+    return 'Codely'
+  }
   if (isGeminiTerminalTitle(title)) {
     return 'Gemini CLI'
   }
@@ -215,6 +219,7 @@ const TITLE_LABEL_TO_AGENT: Partial<Record<string, TerminalAgent>> = {
   'Qoder CLI CN': 'qoder-cn',
   'Qoder CLI China': 'qoder-cn',
   'Gemini CLI': 'gemini',
+  Codely: 'codely',
   'GitHub Copilot': 'copilot',
   Grok: 'grok',
   Devin: 'devin',

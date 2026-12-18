@@ -226,6 +226,12 @@ export const deliverGeminiInstructions = givenEachStart(async ({ text, cwd }) =>
   return { env: { GEMINI_CLI_TRUST_WORKSPACE: 'true' } }
 })
 
+// Codely (Gemini CLI fork) rebuilds its context from the folder's CODELY.md at every start.
+export const deliverCodelyInstructions = givenEachStart(async ({ text, cwd }) => {
+  await writeFolderContextFile(cwd, 'CODELY.md', 'Codely', text)
+  return {}
+})
+
 // Qwen rebuilds its system prompt from the folder's QWEN.md at every start, reopens included
 // (checked live on 0.28.0), so every launch rewrites it with the current text.
 export const deliverQwenCodeInstructions = givenEachStart(async ({ text, cwd }) => {

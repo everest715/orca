@@ -13,6 +13,7 @@ const IMAGE_ATTACHMENT_AGENTS: ReadonlySet<string> = new Set<string>([
   'openclaude',
   'codex',
   'gemini',
+  'codely',
   'cursor',
   'copilot',
   'droid',

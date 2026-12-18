@@ -22,6 +22,7 @@ export type AiVaultDeleteSessionResult =
 export const AI_VAULT_FILE_DELETABLE_AGENTS = [
   'antigravity',
   'gemini',
+  'codely',
   'copilot',
   'cursor',
   'devin',

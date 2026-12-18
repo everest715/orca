@@ -160,6 +160,12 @@ export function secondaryAgentCatalogEntries(): AgentCatalogEntry[] {
       cmd: 'reasonix',
       searchAliases: ['deepseek'],
       homepageUrl: 'https://github.com/esengine/DeepSeek-Reasonix'
+    },
+    {
+      id: 'codely',
+      label: translate('auto.lib.agent.catalog.codely_label', 'Codely'),
+      cmd: 'codely',
+      homepageUrl: 'https://codely.tuanjie.cn/'
     }
   ]
 }

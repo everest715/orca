@@ -6,6 +6,7 @@ const QUICK_COMMAND_AGENT_PRESENTATION_ORDER = [
   'claude',
   'codex',
   'gemini',
+  'codely',
   'copilot',
   'opencode',
   'pi',

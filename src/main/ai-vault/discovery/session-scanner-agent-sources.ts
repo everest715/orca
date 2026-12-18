@@ -45,6 +45,7 @@ import {
 
 export const DEFAULT_CODEX_HOME_DIR = join(homedir(), '.codex')
 const GEMINI_SESSIONS_DIR = join(homedir(), '.gemini', 'tmp')
+const CODELY_SESSIONS_DIR = join(homedir(), '.codely-cli', 'tmp')
 const COPILOT_SESSIONS_DIR = join(
   resolveAbsoluteDirOverride(process.env.COPILOT_HOME, join(homedir(), '.copilot')),
   'session-state'
@@ -154,6 +155,17 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
     // Sessions live in each project's chats folder; its logs and checkpoints are not sessions.
     directoryPredicate: (name, depth) => depth === 0 || (depth === 1 && name === 'chats'),
     filePredicate: (filePath) => /[\\/]chats[\\/][^\\/]+$/.test(filePath)
+  },
+  codely: {
+    rootDirs: (options, wslHomeDirs) =>
+      sessionRootDirs(options.codelySessionsDir ?? CODELY_SESSIONS_DIR, wslHomeDirs, [
+        '.codely-cli',
+        'tmp'
+      ]),
+    extensions: ['.jsonl'],
+    // Gen3 journals live in each project hash's chats folder (`<uuid>.jsonl`, `<uuid>.gen3.jsonl`).
+    directoryPredicate: (name, depth) => depth === 0 || (depth === 1 && name === 'chats'),
+    filePredicate: (filePath) => /[\\/]chats[\\/][^\\/]+\.jsonl$/i.test(filePath)
   },
   copilot: {
     rootDirs: (options, wslHomeDirs) =>

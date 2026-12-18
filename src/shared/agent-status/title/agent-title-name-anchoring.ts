@@ -18,6 +18,7 @@ const NAME_TOKENS: readonly (readonly [string, TerminalAgent])[] = [
   ['copilot', 'copilot'],
   ['cursor', 'cursor'],
   ['gemini', 'gemini'],
+  ['codely', 'codely'],
   ['antigravity', 'antigravity'],
   ['opencode', 'opencode'],
   ['mimo', 'mimo-code'],
@@ -42,7 +43,8 @@ const EMITTED_DISPLAY_LABEL_AGENTS = [
   'minimax-code',
   'prime-agent',
   'command-code',
-  'copilot'
+  'copilot',
+  'codely'
 ] as const satisfies readonly TerminalAgent[]
 
 const DISPLAY_LABELS = [

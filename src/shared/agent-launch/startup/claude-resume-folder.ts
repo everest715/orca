@@ -4,6 +4,7 @@ import {
   CLAUDE_USER_CONFIG_DIR_ENV
 } from '../../agent-accounts/claude/claude-profile-routing'
 import { findAgentExecutableIndex } from './agent-executable-args'
+import { isWindowsAbsolutePathLike } from '../../file-access/cross-platform-path'
 import {
   isPosixStartupShell,
   quoteStartupArg,
@@ -54,7 +55,13 @@ export const isClaudeLaunchWord = (word: string): boolean =>
 /** A word claudeResumeFolderPrefix puts before `claude`: the tokenizer expands no `~` or `$VAR`,
  *  so a user's own relative folder is left to the shell. */
 function isClaudeResumeFolderWord(word: string): boolean {
-  return word === SYSTEM_DEFAULT_WORD || word.startsWith(`${CLAUDE_CONFIG_DIR_ENV}=/`)
+  if (word === SYSTEM_DEFAULT_WORD || word.startsWith(`${CLAUDE_CONFIG_DIR_ENV}=/`)) {
+    return true
+  }
+  return (
+    word.startsWith(`${CLAUDE_CONFIG_DIR_ENV}=`) &&
+    isWindowsAbsolutePathLike(word.slice(CLAUDE_CONFIG_DIR_ENV.length + 1))
+  )
 }
 
 /** `command`'s `claude` behind the claudeResumeFolderPrefix words right before it: those words,

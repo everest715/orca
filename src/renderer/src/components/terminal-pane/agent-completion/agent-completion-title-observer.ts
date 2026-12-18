@@ -49,6 +49,9 @@ export function createAgentCompletionTitleObserver({
     if (/\bgemini\b/.test(normalized)) {
       return 'gemini'
     }
+    if (/\bcodely\b/.test(normalized)) {
+      return 'codely'
+    }
     if (/\bcursor(?: agent)?\b/.test(normalized)) {
       return 'cursor'
     }

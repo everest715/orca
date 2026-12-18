@@ -1,0 +1,21 @@
+{
+  "id": "codely",
+  "engineVersion": 1,
+  "anchors": [
+    {
+      "id": "idle_title_check",
+      "why": "Codely prefixes its window title with `✅` after a completed turn and `⏸️` while waiting for confirmation.",
+      "when": { "region": "title", "match": { "regex": "^✅\\s*codely\\b" } },
+      "answer": { "state": "idle" }
+    }
+  ],
+  "rules": [
+    {
+      "id": "name_title",
+      "why": "Codely's base title is `Codely` or `Codely - <project>`; a waiting title uses `⏸️` and hooks own completion, so a bare name only settles weak idle.",
+      "priority": 100,
+      "when": { "region": "title", "status": "idle" },
+      "answer": { "state": "idle", "strength": "weak", "requiresQuiet": false }
+    }
+  ]
+}

@@ -16,6 +16,7 @@ const AGENT_HOME_ENTRIES = [
   '.cursor',
   '.copilot',
   '.gemini',
+  '.codely-cli',
   '.qoder'
 ]
 // Guard Claude file/temp prefixes beside .claude directory, not only inside it.

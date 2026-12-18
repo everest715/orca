@@ -38,6 +38,7 @@ import { listedKiroMetadata } from '../scanners/kiro/session-scanner-kiro-parser
 import { kiroV3ManifestCwd } from '../scanners/kiro/session-scanner-kiro-v3-parser'
 import { openCodeSessionCwd } from '../scanners/opencode/session-scanner-opencode-parser'
 import { geminiSessionContext } from '../scanners/gemini/session-scanner-gemini-parsers'
+import { codelySessionContext } from '../scanners/codely/session-scanner-codely-parsers'
 
 type HeadRecord = Record<string, unknown>
 
@@ -142,6 +143,19 @@ const GEMINI: SessionScopeCwdSource = {
   }
 }
 
+/** Codely gen3 journals name the workspace folder in the meta snapshot's opening context. */
+const CODELY: SessionScopeCwdSource = {
+  kind: 'read',
+  readCwd: async ({ file }, signal) => {
+    const cwdOf = (record: HeadRecord): unknown => {
+      const message = asRecord(record.msg)
+      return message ? codelySessionContext(message)?.cwd : undefined
+    }
+    const cwd = await readTranscriptHeadCwd(file, { cwdOf, firstReadBytes: 512 * 1024 }, signal)
+    return cwd === null ? null : { cwd }
+  }
+}
+
 export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSource> = {
   claude: { kind: 'bucket', layout: CLAUDE_CWD_BUCKET_LAYOUT },
   pi: { kind: 'bucket', layout: PI_CWD_BUCKET_LAYOUT },
@@ -158,6 +172,7 @@ export const AI_VAULT_SCOPE_CWD_SOURCES: Record<AiVaultAgent, SessionScopeCwdSou
   dsh: SESSION_HEADER,
   droid: head((record) => (record.type === 'session_start' ? record.cwd : undefined)),
   gemini: GEMINI,
+  codely: CODELY,
   grok: {
     kind: 'read',
     readCwd: ({ file }, signal) =>

@@ -44,10 +44,22 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true })
 })
 
+const hostHome = process.platform === 'win32' ? 'C:\\Users\\user' : '/home/user'
+const claudeTranscriptPath = join(hostHome, '.claude', 'projects', 'ws', 'conversation.jsonl')
+const codexTranscriptPath = join(
+  hostHome,
+  '.codex',
+  'sessions',
+  '2026',
+  '12',
+  '08',
+  'rollout-019b-codex-thread.jsonl'
+)
+
 const providerSession: AgentProviderSessionMetadata = {
   key: 'session_id',
   id: 'conversation',
-  transcriptPath: '/home/user/.claude/projects/ws/conversation.jsonl'
+  transcriptPath: claudeTranscriptPath
 }
 
 function savedLayout(savedPtyId: string, savedTabs: TerminalTab[]): WorkspaceSessionState {
@@ -140,9 +152,17 @@ const codexRestartSpec = {
   providerSession: {
     key: 'session_id' as const,
     id: '019b-codex-thread',
-    transcriptPath: '/home/user/.codex/sessions/2026/12/08/rollout-019b-codex-thread.jsonl'
+    transcriptPath: codexTranscriptPath
   },
   useSelectedAccount: true as const
+}
+
+const linuxRecordedCodexRestartSpec = {
+  ...codexRestartSpec,
+  providerSession: {
+    ...codexRestartSpec.providerSession,
+    transcriptPath: '/home/user/.codex/sessions/2026/12/08/rollout-019b-codex-thread.jsonl'
+  }
 }
 
 const windowsCodexRestartSpec = {
@@ -171,7 +191,7 @@ it('refuses before stopping a Windows pane whose Codex chat was recorded in Linu
   })
   const platformSpy = vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
   try {
-    const result = await runtime.restartAgentPaneInPlace(RUNNING, codexRestartSpec)
+    const result = await runtime.restartAgentPaneInPlace(RUNNING, linuxRecordedCodexRestartSpec)
     expect(prepareCodexAccountRestart).not.toHaveBeenCalled()
     expect({ result, stopped }).toEqual({
       result: { ok: false, reason: 'no_resume_command' },
@@ -320,6 +340,7 @@ it('passes the old pane buffer as historySeed and stops without keepHistory', as
   }
   const publish = () => subscribe.mock.calls.forEach(([notify]) => notify(patch, settings))
   const noteRestarted = vi.fn()
+  const claudeTerminal = runtime.getAutomaticSwitchRuntime().adapters.get('claude')!.terminal!
   const moved = mover.movePane(
     'claude',
     {
@@ -328,8 +349,7 @@ it('passes the old pane buffer as historySeed and stops without keepHistory', as
       panes: async () => [pane],
       paneAccount: () => 'a',
       hostAccount: () => selection.host,
-      accountRevision: runtime.getAutomaticSwitchRuntime().adapters.get('claude')!.terminal!
-        .accountRevision,
+      accountRevision: claudeTerminal.accountRevision?.bind(claudeTerminal),
       noteRestarted
     },
     pane,

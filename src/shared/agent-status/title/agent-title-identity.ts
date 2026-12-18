@@ -16,6 +16,7 @@ import {
   isPiAgentTitle
 } from './agent-title-core'
 import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
+import { isCodelyTerminalTitle } from './providers/codely-terminal-title'
 import { isOpenCodeNativeTitle } from './providers/opencode-terminal-title'
 import {
   getPiCompatibleSyntheticAgentLabel,
@@ -88,6 +89,9 @@ function computeAgentLabel(title: string): string | null {
   // Why: the DSB matcher distinguishes native prefixes from glyphs inside task text.
   if (isDeepSeekBuildTerminalTitle(title)) {
     return 'DeepSeek Build'
+  }
+  if (isCodelyTerminalTitle(title)) {
+    return 'Codely'
   }
   if (isGeminiTerminalTitle(title)) {
     return 'Gemini CLI'

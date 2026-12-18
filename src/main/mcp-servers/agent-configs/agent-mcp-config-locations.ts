@@ -14,6 +14,7 @@ export const MCP_CONFIG_AGENTS = [
   'codex',
   'opencode',
   'gemini',
+  'codely',
   'copilot',
   'pi',
   'grok',
@@ -94,6 +95,8 @@ async function userFiles(agent: McpConfigAgent, context: AgentMcpConfigContext):
     }
     case 'gemini':
       return [join(homeDir, '.gemini', 'settings.json')]
+    case 'codely':
+      return [join(homeDir, '.codely-cli', 'settings.json')]
     case 'copilot':
       return [join(envDir(env, 'COPILOT_HOME') ?? join(homeDir, '.copilot'), 'mcp-config.json')]
     case 'pi':
@@ -133,6 +136,8 @@ function projectFiles(agent: McpConfigAgent, projectPath: string): string[] {
       ]
     case 'gemini':
       return [join(projectPath, '.gemini', 'settings.json')]
+    case 'codely':
+      return [join(projectPath, '.codely-cli', 'settings.json')]
     case 'pi':
       return [join(projectPath, '.pi', 'mcp.json')]
     case 'grok':
@@ -252,6 +257,8 @@ export function agentMcpServerBlocks(
         }
       ]
     case 'gemini':
+      return [{ path: ['mcpServers'], dialect: 'gemini' }]
+    case 'codely':
       return [{ path: ['mcpServers'], dialect: 'gemini' }]
     case 'opencode': {
       // 2.x nests servers under `mcp.servers`; 1.x keys them straight under `mcp`, where a 1.x

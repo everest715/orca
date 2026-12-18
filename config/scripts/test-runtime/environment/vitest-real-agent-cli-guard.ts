@@ -10,6 +10,7 @@ const AGENT_CLI_NAMES = [
   'amp',
   'auggie',
   'claude',
+  'codely',
   'codex',
   'copilot',
   'crush',

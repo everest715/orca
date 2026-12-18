@@ -692,7 +692,7 @@ describe('archive and compression races', () => {
       join(home, 'sessions', '2026', '11', '02', NAMED(302, '2026-11-02')),
       forkRollout('/live', uuid(301))
     )
-    const activeForkDirReal = realpathSync(dirname(activeFork))
+    const activeForkDirReal = realpathSync.native(dirname(activeFork))
     const archivedFork = join(home, 'archived_sessions', NAMED(302, '2026-11-02'))
     let movedMidScan = false
     const references = createCodexRolloutHistoryReferences(

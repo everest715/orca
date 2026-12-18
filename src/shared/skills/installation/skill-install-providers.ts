@@ -283,6 +283,13 @@ export const SKILL_INSTALL_PROVIDERS = Object.freeze([
     displayName: 'Reasonix',
     globalSegments: null,
     workspaceSegments: null
+  },
+  {
+    id: 'codely',
+    displayName: 'Codely',
+    globalSegments: ['.codely-cli', 'skills'],
+    workspaceSegments: ['.codely-cli', 'skills'],
+    homeEnv: 'CODELY_CLI_HOME'
   }
 ] satisfies SkillInstallProviderEntry[])
 

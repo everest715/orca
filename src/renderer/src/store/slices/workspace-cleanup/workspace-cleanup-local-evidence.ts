@@ -34,6 +34,7 @@ const AGENT_PROCESS_NAMES = new Set([
   'droid',
   'gemini',
   'gemini-cli',
+  'codely',
   'goose',
   'opencode'
 ])

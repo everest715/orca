@@ -53,6 +53,16 @@ describe('withClaudeResumeFolderEnv', () => {
     ).toMatchObject({ CLAUDE_CONFIG_DIR: '/own' })
   })
 
+  it('recognizes a Windows absolute folder prefix on POSIX shells', () => {
+    expect(
+      withClaudeResumeFolderEnv(
+        env,
+        "CLAUDE_CONFIG_DIR='C:\\Users\\me\\claude-a' claude '--resume' 's-1'",
+        'posix'
+      )
+    ).toMatchObject({ CLAUDE_CONFIG_DIR: 'C:\\Users\\me\\claude-a' })
+  })
+
   it('leaves a folder the shell would expand to the shell', () => {
     for (const command of [
       'CLAUDE_CONFIG_DIR=~/.claude-work claude',

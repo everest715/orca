@@ -95,16 +95,14 @@ function providerRepoSources(
     if (!segments) {
       return []
     }
-    return [
-      source(
-        `repo-${provider.id}-${stablePathId(repoPath)}`,
-        `${repoLabel} ${segments[0]}`,
-        pathApi.join(repoPath, ...segments),
-        'repo',
-        skillProvidersFor(provider.id),
-        provider.id
-      )
-    ]
+    return source(
+      `repo-${provider.id}-${stablePathId(repoPath)}`,
+      `${repoLabel} ${segments[0]}`,
+      pathApi.join(repoPath, ...segments),
+      'repo',
+      skillProvidersFor(provider.id),
+      provider.id
+    )
   })
 }
 
@@ -130,7 +128,8 @@ const PROJECT_SKILL_FOLDERS: readonly (readonly [AgentType, string, SkillProvide
   ['prime-agent', '.prime/agent', ['agent-skills']],
   ['omp', '.omp', ['agent-skills']],
   ['dsh', '.dsh', ['agent-skills']],
-  ['qwen-code', '.qwen', ['agent-skills']]
+  ['qwen-code', '.qwen', ['agent-skills']],
+  ['codely', '.codely-cli', ['agent-skills']]
 ]
 
 export function buildSkillDiscoverySources(

@@ -8,6 +8,7 @@ import {
 
 import { isDeepSeekBuildTerminalTitle } from './providers/dsb-terminal-title'
 import { isDshTerminalTitle } from './providers/dsh-terminal-title'
+import { isCodelyTerminalTitle } from './providers/codely-terminal-title'
 
 import { isQoderTerminalTitle } from './providers/qoder-terminal-title'
 import {
@@ -82,6 +83,9 @@ function isDecoratedNonGeminiFrameSegment(segment: string): boolean {
 function computeIsGeminiTerminalTitle(title: string): boolean {
   // Why: native Qoder and DSH markers own titles before the shared Gemini glyphs.
   if (isQoderTerminalTitle(title)) {
+    return false
+  }
+  if (isCodelyTerminalTitle(title)) {
     return false
   }
   if (isDshTerminalTitle(title) || isDeepSeekBuildTerminalTitle(title)) {

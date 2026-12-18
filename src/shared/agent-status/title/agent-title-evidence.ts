@@ -31,6 +31,7 @@ import {
 import { isDshTerminalTitle } from './providers/dsh-terminal-title'
 import { hasQoderTitleLabelPayload, isQoderTerminalTitle } from './providers/qoder-terminal-title'
 import { isJcodeIdentityTerminalTitle } from './providers/jcode-terminal-title'
+import { isCodelyTerminalTitle } from './providers/codely-terminal-title'
 import {
   SYNTHETIC_AGENT_TITLE_AGENTS,
   SYNTHETIC_AGENT_TITLE_PROFILES
@@ -98,20 +99,15 @@ function agentForSyntheticTitle(text: string): TerminalAgent | null {
   const normalized = trimmed.replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase()
   for (const agent of SYNTHETIC_AGENT_TITLE_AGENTS) {
     const profile = SYNTHETIC_AGENT_TITLE_PROFILES[agent]
-    const emittedLabels = [profile.permissionLabel, profile.idleLabel]
-    if (profile.synthesizeWorkingTitle !== false) {
-      // Working labels are emitted only as spinner frames; a bare name is free text.
-      if (
-        profile.synthesizeTerminalTitle !== false &&
-        containsAgentSpinnerGlyph(trimmed) &&
-        normalized === profile.workingLabel.toLowerCase()
-      ) {
-        return agent
-      }
-    }
+    // Working labels are emitted only as spinner frames; a bare name is free text.
     if (
       profile.synthesizeTerminalTitle !== false &&
-      emittedLabels.some((label) => normalized === label.toLowerCase())
+      ((profile.synthesizeWorkingTitle !== false &&
+        containsAgentSpinnerGlyph(trimmed) &&
+        normalized === profile.workingLabel.toLowerCase()) ||
+        [profile.permissionLabel, profile.idleLabel].some(
+          (label) => normalized === label.toLowerCase()
+        ))
     ) {
       return agent
     }
@@ -127,6 +123,9 @@ function collectVendorMarkers(segments: readonly string[]): TerminalAgent[] {
     // Qoder and DSH titles share the glyphs.
     if (geminiSigil && !isQoderTerminalTitle(segment) && !isDshTerminalTitle(segment)) {
       markers.add('gemini')
+    }
+    if (isCodelyTerminalTitle(segment)) {
+      markers.add('codely')
     }
     if (
       segment.startsWith(`${CLAUDE_IDLE} `) ||
@@ -184,6 +183,9 @@ function collectAnchoredNames(
     if (grokFrameTitleStatus(segment)) {
       anchored.add('grok')
     }
+    if (isCodelyTerminalTitle(segment)) {
+      anchored.add('codely')
+    }
     if (isClaudeIdentityFrameSegment(segment)) {
       anchored.add('claude')
     }
@@ -195,10 +197,8 @@ function collectAnchoredNames(
     }
 
     const piCompatible = getPiCompatibleSyntheticAgentLabel(segment)
-    if (piCompatible === 'Pi') {
-      anchored.add('pi')
-    } else if (piCompatible === 'OMP') {
-      anchored.add('omp')
+    if (piCompatible === 'Pi' || piCompatible === 'OMP') {
+      anchored.add(piCompatible === 'Pi' ? 'pi' : 'omp')
     }
   }
 
@@ -218,6 +218,7 @@ export function observerFrameStart(title: string): number {
     if (
       isOpenCodeNativeTitleHeader(header) ||
       hasQoderTitleLabelPayload(header) ||
+      isCodelyTerminalTitle(header) ||
       undecorated.startsWith('🐋') ||
       getPiCompatibleTitleBrand(header) ||
       isLegacyPiCompatibleTitle(header) ||
@@ -244,22 +245,22 @@ function collectObserverAnchors(title: string): TerminalAgent[] {
   }
   const segment = title.slice(observerFrameStart(title)).trim()
   const undecorated = stripLeadingAgentTitleDecorationOrEmpty(segment).trim()
-  const nativeOpenCode = isOpenCodeNativeTitle(segment)
-  const piBrand = getPiCompatibleTitleBrand(segment)
   const genericClaude =
     segment === CLAUDE_IDLE ||
     segment.startsWith(`${CLAUDE_IDLE} `) ||
     segment.startsWith('. ') ||
     segment.startsWith('* ')
   let agent: TerminalAgent | null
-  if (!genericClaude && nativeOpenCode && isDirectOpenCodeNativeTitle(segment)) {
+  if (!genericClaude && isOpenCodeNativeTitle(segment) && isDirectOpenCodeNativeTitle(segment)) {
     agent = 'opencode'
   } else if (isDshTerminalTitle(segment) && undecorated.startsWith('🐋')) {
     agent = 'dsh'
   } else if (isQoderTerminalTitle(segment)) {
     agent = segment.includes('Qoder CLI CN') ? 'qoder-cn' : 'qoder'
-  } else if (piBrand || isLegacyPiCompatibleTitle(segment)) {
-    agent = piBrand === 'OMP' ? 'omp' : 'pi'
+  } else if (isCodelyTerminalTitle(segment)) {
+    agent = 'codely'
+  } else if (getPiCompatibleTitleBrand(segment) || isLegacyPiCompatibleTitle(segment)) {
+    agent = getPiCompatibleTitleBrand(segment) === 'OMP' ? 'omp' : 'pi'
   } else if (GEMINI_GLYPHS.some((glyph) => segment.startsWith(glyph))) {
     agent = 'gemini'
   } else if (genericClaude) {
@@ -302,10 +303,9 @@ function collectTitleEvidence(title: string, nativeFrames: boolean): AgentTitleE
   const anchoredNames = nativeFrames
     ? collectObserverAnchors(title)
     : collectAnchoredNames(segments, vendorMarkers)
-  const anchoredSet = new Set(anchoredNames)
-  const anchoredLabelNames = namesConsumedByAnchoredLabels(segments, anchoredSet)
+  const anchoredLabelNames = namesConsumedByAnchoredLabels(segments, new Set(anchoredNames))
   const freeTextNames = namesIn(title).filter(
-    (agent) => !anchoredSet.has(agent) && !anchoredLabelNames.has(agent)
+    (agent) => !anchoredNames.includes(agent) && !anchoredLabelNames.has(agent)
   )
   const evidence = { vendorMarkers, anchoredNames, freeTextNames } as const
 

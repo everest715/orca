@@ -5,6 +5,7 @@ import type { ExtractedPromptText } from './prompt-fields'
 import { extractClaudeToolFields } from './providers/claude/claude-tool-fields'
 import { extractCodexToolFields } from './providers/codex/codex-tool-fields'
 import { extractGeminiToolFields } from './providers/gemini/gemini-tool-fields'
+import { extractCodelyToolFields } from './providers/codely/codely-tool-fields'
 import { extractAntigravityToolFields } from './providers/antigravity/antigravity-tool-fields'
 import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from './providers/antigravity/antigravity-event-rules'
 import { extractAmpToolFields } from './providers/amp/amp-tool-fields'
@@ -49,6 +50,8 @@ export function isNewTurnEvent(source: AgentHookSource, eventName: unknown): boo
     case 'codex':
       return eventName === 'SessionStart' || eventName === 'UserPromptSubmit'
     case 'gemini':
+      return eventName === 'BeforeAgent'
+    case 'codely':
       return eventName === 'BeforeAgent'
     case 'antigravity':
       return eventName === 'PreInvocation' || eventName === ANTIGRAVITY_TUI_CONVERSATION_EVENT
@@ -113,6 +116,8 @@ export function isTurnEndEvent(source: AgentHookSource, eventName: unknown): boo
     case 'devin':
       return eventName === 'Stop'
     case 'gemini':
+      return eventName === 'AfterAgent'
+    case 'codely':
       return eventName === 'AfterAgent'
     case 'amp':
       return eventName === 'agent.end'
@@ -235,6 +240,8 @@ export function extractToolFields(
       return extractCodexToolFields(eventName, hookPayload)
     case 'gemini':
       return extractGeminiToolFields(eventName, hookPayload)
+    case 'codely':
+      return extractCodelyToolFields(eventName, hookPayload)
     case 'antigravity':
       return extractAntigravityToolFields(eventName, hookPayload)
     case 'amp':

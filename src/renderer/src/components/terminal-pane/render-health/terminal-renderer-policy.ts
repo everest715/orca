@@ -1,4 +1,5 @@
 import { isGeminiTerminalTitle as isGeminiTerminalTitleDefault } from '../../../../../shared/agent-status/title/agent-title-core'
+import { isCodelyTerminalTitle } from '../../../../../shared/agent-status/title/providers/codely-terminal-title'
 import type { AgentType } from '../../../../../shared/agent-status/contracts/agent-status-types'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 
@@ -28,6 +29,7 @@ function isKnownNonGeminiOwner(ownerAgentType: AgentType | null | undefined): bo
     typeof ownerAgentType === 'string' &&
     ownerAgentType !== '' &&
     ownerAgentType !== 'gemini' &&
+    ownerAgentType !== 'codely' &&
     ownerAgentType !== 'unknown'
   )
 }
@@ -43,13 +45,17 @@ function resolveGeminiCompatFallback(
   ownerAgentType: AgentType | null | undefined,
   isGeminiTerminalTitle = isGeminiTerminalTitleDefault
 ): GeminiCompatFallback {
-  if (!isGeminiTerminalTitle(rawTitle ?? '')) {
+  if (!isGeminiTerminalTitle(rawTitle ?? '') && !isCodelyTerminalTitle(rawTitle ?? '')) {
     return { disable: false, confidence: 'authoritative' }
   }
   if (isKnownNonGeminiOwner(ownerAgentType)) {
     return { disable: false, confidence: 'authoritative' }
   }
-  return { disable: true, confidence: ownerAgentType === 'gemini' ? 'authoritative' : 'fallback' }
+  return {
+    disable: true,
+    confidence:
+      ownerAgentType === 'gemini' || ownerAgentType === 'codely' ? 'authoritative' : 'fallback'
+  }
 }
 
 /** Resolve content policy while downstream enforces off. Unavailable/contained WebGL forces DOM; explicit on bypasses agent compatibility; auto uses Gemini fallback unless ownership vetoes it. */

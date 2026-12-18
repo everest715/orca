@@ -189,10 +189,7 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
     suppressOscColorQueryReplies: true
   },
   aider: { detectCmd: 'aider', promptInjectionMode: 'stdin-after-start' },
-  goose: {
-    detectCmd: 'goose',
-    promptInjectionMode: 'stdin-after-start'
-  },
+  goose: { detectCmd: 'goose', promptInjectionMode: 'stdin-after-start' },
   amp: {
     detectCmd: 'amp',
     promptInjectionMode: 'stdin-after-start'
@@ -343,6 +340,11 @@ const TUI_AGENT_CONFIG_SOURCE: Record<TuiAgent, TuiAgentConfigSource> = {
   devin: { detectCmd: 'devin', promptInjectionMode: 'argv', argvPromptSeparator: '--' },
   // prettier-ignore
   jcode: { detectCmd: 'jcode', launchCmd: 'jcode', expectedProcess: 'jcode', promptInjectionMode: 'stdin-after-start', suppressOscColorQueryReplies: true },
+  codely: {
+    detectCmd: 'codely',
+    // Why: Same Gemini-fork `-i/--prompt-interactive` launch contract; `-p` is headless one-shot.
+    promptInjectionMode: 'flag-prompt-interactive'
+  },
   // Bare `reasonix` opens its interactive TUI; `-p`/`run` are headless one-shots.
   // prettier-ignore
   reasonix: { detectCmd: 'reasonix', promptInjectionMode: 'stdin-after-start' }

@@ -20,6 +20,7 @@ import { normalizeCodexEvent } from './providers/codex/codex-events'
 import { codexHookEventForEndedTurn } from './providers/codex/codex-ended-turn-event'
 import { codexHookEventForEphemeralThread } from './providers/codex/codex-ephemeral-threads'
 import { normalizeGeminiEvent } from './providers/gemini/gemini-events'
+import { normalizeCodelyEvent } from './providers/codely/codely-events'
 import { normalizeOpenCodeFamilyEvent } from './providers/opencode-family/opencode-family-events'
 import { normalizeCursorEvent } from './providers/cursor/cursor-events'
 import { normalizePiCompatibleEvent } from './providers/pi-family/pi-family-events'
@@ -116,6 +117,9 @@ export function normalizeProviderEvent(input: {
       break
     case 'gemini':
       payload = normalizeGeminiEvent(state, eventName, promptText, paneKey, hookPayload)
+      break
+    case 'codely':
+      payload = normalizeCodelyEvent(state, eventName, promptText, paneKey, hookPayload)
       break
     case 'antigravity':
       payload = normalizeAntigravityEvent(

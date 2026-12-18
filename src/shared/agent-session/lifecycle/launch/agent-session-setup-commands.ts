@@ -95,6 +95,7 @@ export const AGENT_SESSION_SETUP_COMMANDS = [
     windowsInstallScript: 'https://mimo.xiaomi.com/install.ps1'
   },
   { agent: 'gemini', loginCommand: ['gemini'], slashCommand: '/auth' },
+  { agent: 'codely', loginCommand: ['codely'], slashCommand: '/auth' },
   {
     agent: 'droid',
     loginCommand: ['droid'],

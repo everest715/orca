@@ -56,6 +56,7 @@ export const AGENT_KIND_VALUES = [
   'muse',
   'dsh',
   'reasonix',
+  'codely',
   'zcode',
   'other'
 ] as const

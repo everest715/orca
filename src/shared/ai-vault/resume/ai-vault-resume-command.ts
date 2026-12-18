@@ -221,6 +221,8 @@ function buildAgentResumeInvocation(
   switch (agent) {
     case 'codex':
       return `${baseCommand} resume ${sessionArg}`
+    case 'codely':
+      return `${baseCommand} --resume-session ${sessionArg}`
     case 'rovo':
       // Why: the base is the full launch command, as a settings override is.
       return `${baseCommand} --restore ${sessionArg}`

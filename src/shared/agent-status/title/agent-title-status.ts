@@ -2,6 +2,7 @@ import { getDeepSeekBuildTitleStatus } from './providers/dsb-terminal-title'
 import { qoderTitleStatus } from './providers/qoder-terminal-title'
 import { mcodeTitleStatus } from './providers/mcode-terminal-title'
 import { isJcodeIdentityTerminalTitle } from './providers/jcode-terminal-title'
+import { codelyTitleStatus } from './providers/codely-terminal-title'
 import { cursorTitleStatus } from './providers/cursor-terminal-title'
 import {
   AGY_AGENT_NAME_RE,
@@ -255,7 +256,8 @@ function computeAgentStatusFromTitle(title: string): AgentStatus | null {
     qoderTitleStatus(title) ??
     cursorTitleStatus(title) ??
     mcodeTitleStatus(title) ??
-    grokFrameTitleStatus(title)
+    grokFrameTitleStatus(title) ??
+    codelyTitleStatus(title)
   if (providerStatus) {
     return providerStatus
   }
@@ -309,10 +311,9 @@ function computeAgentStatusFromTitle(title: string): AgentStatus | null {
     return 'working'
   }
   const hasDroidAgentName = DROID_AGENT_NAME_RE.test(title)
-  const hasHermesAgentName = HERMES_AGENT_NAME_RE.test(title)
-  const hasAgyAgentName = AGY_AGENT_NAME_RE.test(title)
   const hasLegacyAgentName = containsLegacyAgentName(title)
-  if (!hasLegacyAgentName && !hasDroidAgentName && !hasHermesAgentName && !hasAgyAgentName) {
+  const hasOtherAgentName = HERMES_AGENT_NAME_RE.test(title) || AGY_AGENT_NAME_RE.test(title)
+  if (!hasLegacyAgentName && !hasDroidAgentName && !hasOtherAgentName) {
     return null
   }
   if (hasPermissionTitleSegment(title)) {
