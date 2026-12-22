@@ -6,15 +6,10 @@ import type {
   AgentHookInstallStatus
 } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
 import {
-  buildManagedCommandHook,
-  MANAGED_HOOK_TIMEOUT_MILLISECONDS,
-  type HookDefinition,
-  type HooksConfig
-} from '../agent-hooks/installation/configuration/hook-config-schema'
-import {
   createManagedCommandMatcher,
   removeManagedCommands
 } from '../agent-hooks/installation/commands/managed-hook-command-matching'
+import { CODELY_EVENTS, withManagedCodelyHooks } from './codely-hook-settings'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 import { readHooksJson } from '../agent-hooks/installation/configuration/hooks-json-read'
@@ -35,9 +30,6 @@ import {
   buildWindowsHookEnvironmentGuardLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
 import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
-
-// Codely is a Gemini CLI fork: same hooks config schema and BeforeTool/AfterTool/BeforeAgent/AfterAgent events.
-const CODELY_EVENTS = ['BeforeAgent', 'AfterAgent', 'AfterTool', 'BeforeTool'] as const
 
 function getConfigPath(): string {
   const override = process.env.CODELY_CLI_SYSTEM_SETTINGS_PATH?.trim()
@@ -116,44 +108,6 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   ].join('\n')
 }
 
-/** Orca's Codely hooks replace any it wrote earlier; the user's own hooks stay. */
-function withManagedCodelyHooks(
-  config: HooksConfig,
-  command: string,
-  scriptFileName: string
-): HooksConfig['hooks'] {
-  // Match filenames so moved scripts replace stale registrations rather than duplicating them.
-  const isManagedCommand = createManagedCommandMatcher(scriptFileName)
-  const nextHooks = { ...config.hooks }
-  const managedEvents = new Set<string>(CODELY_EVENTS)
-
-  for (const [eventName, definitions] of Object.entries(nextHooks)) {
-    if (managedEvents.has(eventName)) {
-      continue
-    }
-    if (!Array.isArray(definitions)) {
-      continue
-    }
-    const cleaned = removeManagedCommands(definitions, isManagedCommand)
-    if (cleaned.length === 0) {
-      delete nextHooks[eventName]
-    } else {
-      nextHooks[eventName] = cleaned
-    }
-  }
-
-  for (const eventName of CODELY_EVENTS) {
-    const current = Array.isArray(nextHooks[eventName]) ? nextHooks[eventName] : []
-    const cleaned = removeManagedCommands(current, isManagedCommand)
-    const definition: HookDefinition = {
-      // Codely hook timeouts use milliseconds.
-      hooks: [buildManagedCommandHook(command, MANAGED_HOOK_TIMEOUT_MILLISECONDS)]
-    }
-    nextHooks[eventName] = [...cleaned, definition]
-  }
-  return nextHooks
-}
-
 function remoteError(configPath: string, detail: string): AgentHookInstallStatus {
   return { agent: 'codely', state: 'error', configPath, managedHooksPresent: false, detail }
 }
@@ -222,9 +176,11 @@ export class CodelyHookService {
     }
 
     const command = getManagedCommand(scriptPath)
-    config.hooks = withManagedCodelyHooks(config, command, getManagedScriptFileName())
     writeManagedScript(scriptPath, getManagedScript())
-    writeHooksJson(configPath, config)
+    writeHooksJson(configPath, {
+      ...config,
+      hooks: withManagedCodelyHooks(config, command, getManagedScriptFileName())
+    })
     return this.getStatus()
   }
 

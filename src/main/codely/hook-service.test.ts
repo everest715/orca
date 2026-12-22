@@ -37,7 +37,16 @@ describe.skipIf(process.platform === 'win32')('remote Codely hook install', () =
       'AfterAgent',
       'AfterTool',
       'BeforeAgent',
-      'BeforeTool'
+      'BeforeTool',
+      'environmentSanitization'
     ])
+    expect(settings.hooks.environmentSanitization.allowedEnvironmentVariables).toEqual(
+      expect.arrayContaining([
+        'ORCA_PANE_KEY',
+        'ORCA_AGENT_HOOK_PORT',
+        'ORCA_AGENT_HOOK_TOKEN',
+        'ORCA_AGENT_LAUNCH_TOKEN'
+      ])
+    )
   })
 })
