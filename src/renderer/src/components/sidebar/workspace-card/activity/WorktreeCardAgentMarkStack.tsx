@@ -359,7 +359,7 @@ export const WorktreeCardAgentMarkStack = React.memo(function WorktreeCardAgentM
       onPointerLeave={hover?.onPointerLeave}
       onFocus={hover?.onFocus}
       onKeyDown={handleKeyDown}
-      className="group/agent-stack"
+      className="group/agent-stack ms-2"
     >
       <span className="inline-flex items-center gap-0.5">
         {marks.map(({ paneKey, kind, badge }) => (

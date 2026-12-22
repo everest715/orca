@@ -18,6 +18,7 @@ import {
   shouldUseHeaderTopSpacing,
   type ActiveStickyIndexes
 } from '../viewport/virtual-rows'
+import { getProjectSectionDividerDepth } from '../viewport/worktree-header-section-boundaries'
 import type { LineageRowProjection } from '../listing/lineage-row-projection'
 import { getRenderRowKey, type RenderRow } from '../listing/render-row'
 import type { ImportedWorktreeCardActionState } from '../listing/imported-worktrees-card-actions'
@@ -148,6 +149,7 @@ export function renderWorktreeVirtualRow(
           index: vItem.index,
           firstHeaderIndex: ctx.firstHeaderIndex
         }),
+        projectSectionDividerDepth: getProjectSectionDividerDepth(ctx.renderRows, vItem.index),
         collapsibleHeaderKeys: getCollapsibleSectionHeaderKeys(ctx.renderRows),
         measureVirtualRowElement: ctx.measureVirtualRowElement
       },

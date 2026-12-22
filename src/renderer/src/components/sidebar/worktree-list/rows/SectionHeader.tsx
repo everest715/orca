@@ -25,6 +25,7 @@ import { getStickyHeaderRowProps, type StickyPushRange } from '../viewport/virtu
 import { canCollapseSectionHeader, getSidebarHeaderVisual } from './header-visuals'
 import { resolveProjectGroupHeaderColor } from './project-header-color'
 import { ProjectHeaderActions } from './ProjectHeaderActions'
+import { ProjectSectionDivider } from './ProjectSectionDivider'
 import {
   getProjectGroupHeaderPaddingLeft,
   PINNED_SECTION_HEADER_PADDING_LEFT,
@@ -60,6 +61,7 @@ export function renderWorktreeSectionHeaderRow(
     hasStickyHost: boolean
     stickyPush: StickyPushRange | null
     hasHeaderTopSpacing: boolean
+    projectSectionDividerDepth?: number | null
     collapsibleHeaderKeys: ReadonlySet<string>
     measureVirtualRowElement: (element: HTMLDivElement | null) => void
   },
@@ -194,6 +196,7 @@ export function renderWorktreeSectionHeaderRow(
       )}
       {...getStickyHeaderRowProps(vItem, isActiveStickyHeader, args.stickyPush)}
     >
+      {!isActiveStickyHeader && <ProjectSectionDivider depth={args.projectSectionDividerDepth} />}
       <ProjectHeaderHostTooltip label={label} context={hostContext}>
         <RepoHeaderMenuScope
           repo={row.repo && ctx.groupBy === 'repo' ? row.repo : null}

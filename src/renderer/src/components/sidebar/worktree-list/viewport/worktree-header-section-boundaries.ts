@@ -6,6 +6,38 @@ import { estimateRenderRowSize } from './virtual-rows'
 import type { RenderRow } from '../listing/render-row'
 import { getHeaderDragRepo } from '../../../../../../shared/sidebar-list/row-types'
 
+/** Depth of the sibling project block a divider separates, or null without one. */
+export function getProjectSectionDividerDepth(
+  rows: readonly RenderRow[],
+  index: number
+): number | null {
+  const row = rows[index]
+  if (row?.type !== 'header' || row.icon.kind !== 'project') {
+    return null
+  }
+  const depth = row.projectGroupDepth ?? 0
+  for (let previous = index - 1; previous >= 0; previous -= 1) {
+    const candidate = rows[previous]
+    if (candidate.type === 'host-header') {
+      return null
+    }
+    if (candidate.type !== 'header') {
+      continue
+    }
+    if (candidate.icon.kind !== 'project') {
+      return null
+    }
+    const candidateDepth = candidate.projectGroupDepth ?? 0
+    if (candidateDepth < depth) {
+      return null
+    }
+    if (candidateDepth === depth) {
+      return depth
+    }
+  }
+  return null
+}
+
 function getEstimatedRenderRowStarts(
   rows: readonly RenderRow[],
   firstHeaderIndex: number

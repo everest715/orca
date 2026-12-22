@@ -20,6 +20,8 @@ export const LINEAGE_CHILDREN_INLINE_OFFSET =
 export const LEGACY_STATUS_LANE_CENTER = 8
 // Why: header icon+gap (22) vs. card margin+border+legacy lane+gap (23) minus pullback lands the title on the header label.
 const GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET = 3
+// Why: project worktrees read as children of their project header instead of aligning with its icon.
+export const PROJECT_WORKTREE_TITLE_HIERARCHY_INDENT = SIDEBAR_TREE_INDENT
 export const PROJECT_GROUP_HEADER_BASE_PADDING = 10
 // Why: shared with project headers so titles don't shift when grouping mode changes.
 export const WORKTREE_SECTION_HEADER_PADDING_LEFT = PROJECT_GROUP_HEADER_BASE_PADDING
@@ -43,14 +45,16 @@ export function getProjectGroupHeaderPaddingLeft(depth: number): number {
 export function getWorktreeCardContentIndentDirect(
   isGrouped: boolean,
   groupDepth: number,
-  lineageDepth: number
+  lineageDepth: number,
+  projectChild = false
 ): number {
   const lineageIndent = clampDepth(lineageDepth) * SIDEBAR_TREE_INDENT
-  return isGrouped
+  const groupedIndent = isGrouped
     ? getProjectGroupHeaderPaddingLeft(groupDepth) +
-        GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET +
-        lineageIndent
+      GROUPED_CARD_TITLE_HEADER_LABEL_OFFSET +
+      lineageIndent
     : lineageIndent
+  return groupedIndent + (projectChild ? PROJECT_WORKTREE_TITLE_HIERARCHY_INDENT : 0)
 }
 
 export function getWorktreeCardContentIndent(args: {
@@ -132,6 +136,29 @@ export function getFolderWorkspaceRowGeometry(args: {
   return {
     surfaceInset,
     cardContentIndent: Math.max(0, contentIndent - surfaceInset)
+  }
+}
+
+export function getProjectWorktreeRowGeometry(args: {
+  isGrouped: boolean
+  groupDepth: number
+  lineageDepth: number
+  projectChild: boolean
+}): { surfaceInset: number; contentIndent: number } {
+  const surfaceInset =
+    getWorktreeCardSurfaceInsetDirect(args.isGrouped, args.groupDepth) +
+    (args.projectChild ? PROJECT_WORKTREE_TITLE_HIERARCHY_INDENT : 0)
+  return {
+    surfaceInset,
+    contentIndent: Math.max(
+      0,
+      getWorktreeCardContentIndentDirect(
+        args.isGrouped,
+        args.groupDepth,
+        args.lineageDepth,
+        args.projectChild
+      ) - surfaceInset
+    )
   }
 }
 
